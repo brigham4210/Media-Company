@@ -2,6 +2,8 @@
 
 You run the channel. Seven agents each own one desk of post-production, all working in HyperFrames, and the producer (your main Claude chat) hands each video from desk to desk. You make the choices: desks come to you with questions, and nothing is published without your yes.
 
+The team makes videos. Its job ends with a **ready-to-post package** for each video. Running your social accounts is a separate job (see [Where the team's job ends](#where-the-teams-job-ends)).
+
 Start in Claude Code with `/video-team`, or open the office (the Video Office launcher, or `office.html`) to see the team at work.
 
 ## Folders
@@ -28,7 +30,7 @@ Start in Claude Code with `/video-team`, or open the office (the Video Office la
 | 3 | `colorist` | when there's footage or photos | the look |
 | 4 | `motion-graphics` | every video | caption and title style |
 | 5 | `packaging-designer` | every video | title and thumbnail |
-| 6 | `/youtube-publish` (skill) | after you approve | the final yes to publish |
+| 6 | `/youtube-publish` (skill) | after you approve: YouTube upload only | the final yes to publish |
 | – | `shorts-clipper` | only when you ask for Shorts | which moments |
 
 The producer is `/video-team`, running in your main Claude session. Agents can't start other agents or talk to you, so the producer does the handing off and brings you their questions. The publisher is a skill, not an agent, because it has to stop and ask you before anything goes live.
@@ -38,8 +40,25 @@ The producer is `/video-team`, running in your main Claude session. Agents can't
 2. Drop your files in the inbox (or pick them in the office) and tell `/video-team` "make a video from the new files".
 3. The producer moves them into `videos/<slug>/` and runs the desks in order.
 4. When a desk needs a decision, it asks you through the producer. In the office, that person walks over to your desk.
-5. You review the render, thumbnail and title, and ask for changes.
+5. You review the package (render, thumbnail, title, description) and ask for changes.
 6. On your approval, `/youtube-publish` uploads it through YouTube Studio and waits for your final yes.
+
+## Where the team's job ends
+For each video, the team delivers a ready-to-post package in `videos/<slug>/`:
+
+- `renders/final.mp4`: the finished video
+- `renders/thumbnail.png`: the thumbnail
+- `work/packaging.md`: title options with a pick, the description with chapters, and tags
+- `renders/short-N.mp4`: vertical Shorts, only if you asked for them
+
+The one posting step the team does is the YouTube upload with `/youtube-publish`, and only after your yes. Everything else about running your channel is **not** this team's job:
+
+- posting to Instagram, TikTok or other apps
+- a posting calendar or schedule
+- replying to comments and messages
+- tracking views, watch time and followers
+
+That's social media management, which is ongoing work rather than one video at a time. If you set up a social media team later, it picks up the package from here, and `/youtube-publish` moves to that team.
 
 ## The agents
 The 7 agents and the `/video-team` and `/youtube-publish` commands are in `claude-setup/`. Claude reads them from your Claude setup folder, so after changing any of them here, run:
