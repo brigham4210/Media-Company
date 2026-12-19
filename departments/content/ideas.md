@@ -23,5 +23,9 @@ Scores are early guesses: there are no channel reports yet. They rest on the pub
 | 8 | 7 days speaking only [here]'s language, no [home language] at all | How fast does it change the way I think and talk? | Short series | Cheap 7-day test of the challenge format | S4 | 3 | new |
 | 9 | I made [here]'s classic dishes for 7 days, rated from a [home] point of view | An outsider's honest ratings | Short series | Easy, repeatable, comment-friendly | S1 | 3 | new |
 | 10 | What 30 days of [home] morning routine did to me | A routine from [home] tested with real numbers (sleep, energy, mood) | Long | Pure personal improvement with a cultural twist | S4 | 3 | new |
+| 11 | I built an app to teach [home language] in 7 days with Claude | Can a non-coder ship a real app in a week with AI? | Long + Shorts | Ties AI, a challenge and your culture in one video | S4 (format only, no source yet for AI-build videos) | 3 | new |
+| 12 | I built a [home] recipe app in 7 days with Claude, then cooked from it | Build it, then test it in the kitchen | Long | Pairs with #4, so footage can be reused | S4 (format only) | 3 | new |
+| 13 | I used Claude as my only teacher to learn [skill] in 30 days | Is an AI tutor enough to learn a real skill? | Long | AI angle on any skill challenge, for two audiences | S4 (format only) | 3 | new |
+| 14 | I built a website about [home] for newcomers to [here] in 7 days with Claude | A guide for people making the same move I made | Long | Useful to other newcomers, gives a reason to share | S1, S4 | 3 | new |
 
 Privacy for every idea: no visa or immigration details, no exact location, and family appear only with their OK.
