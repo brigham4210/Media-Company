@@ -5,6 +5,12 @@ inbox/*
 videos/*
 !videos/.keep
 
+# Other people's comments and the stats you export stay here too
+departments/channel/incoming/*
+!departments/channel/incoming/.keep
+departments/channel/replies/*
+!departments/channel/replies/.keep
+
 # Music, sound effects and fonts: large, and may be licensed
 library/music/*
 !library/music/.keep

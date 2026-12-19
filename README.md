@@ -1,73 +1,51 @@
-# Your video team
+# Your media company
 
-You run the channel. Seven agents each own one desk of post-production, all working in HyperFrames, and the producer (your main Claude chat) hands each video from desk to desk. You make the choices: desks come to you with questions, and nothing is published without your yes.
+You run the channel. Three departments do the work in a loop: **Content** decides what to make, **Video** makes it, **Channel** releases it and reports what worked, which goes back to Content. You pick what gets made, and nothing is posted or sent without your yes.
 
-The team makes videos. Its job ends with a **ready-to-post package** for each video. Running your social accounts is a separate job (see [Where the team's job ends](#where-the-teams-job-ends)).
-
-Start in Claude Code with `/video-team`, or open the office (the Video Office launcher, or `office.html`) to see the team at work.
+Start in Claude Code with `/media-company`, or open the office (the Video Office launcher, or `office.html`) to watch the video team at work.
 
 ## Folders
+- `company-settings.md`: the rules every agent obeys.
 - `inbox/`: drop anything for a new video here: clips, photos, audio, notes, docs, data. You can also click the inbox in the office.
-- `videos/<slug>/`: one folder per video, made by the producer:
-  - `raw/`: video clips
-  - `assets/`: everything else (photos, audio, notes, docs, data, logos)
+- `videos/<slug>/`: one folder per video. It passes from department to department:
+  - `brief.md`: from Content, what the video is and why
+  - `raw/`, `assets/`: your clips, and everything else (photos, audio, notes, data, logos)
   - `work/`: the plan, transcript, edit plan, packaging notes, thumbnail HTML
   - `composition/`: the HyperFrames project
-  - `shorts/`: vertical Short projects (only if you ask)
   - `renders/`: `final.mp4`, `thumbnail.png`, `short-N.mp4`
   - `status.md`: each desk logs what it did, in order
-- `library/`: `brand.md` (colors, fonts, caption style, look), plus `music/`, `sfx/` and `fonts/` for the team to use.
-- `team-settings.md`: the rules every desk follows (HyperFrames only, ffmpeg off, how to ask you questions).
+- `library/`: `brand.md` (who the channel is for, colors, fonts, caption style, look), plus `music/`, `sfx/` and `fonts/`. Shared by every department.
+- `departments/content/`: `ideas.md`, `calendar.md`, `research/`.
+- `departments/video/`: `team-settings.md`, the video team's own rules (HyperFrames only, ffmpeg off).
+- `departments/channel/`: `releases.md`, `incoming/` (comments and stats you export), `replies/` (reply drafts), `reports/`.
 - `office.html`: the brick office. `office-status.js` tells it what's happening.
 
-## The team
+## The departments
 
-| Desk | Who | Runs | Stays with you |
+| Department | Who | Does | Stays with you |
 |---|---|---|---|
-| 0 | `planner` | when you start from an idea | which hook, what to film |
-| 1 | `story-editor` | every video | which takes and cuts |
-| 2 | `audio-engineer` | every video | music choice |
-| 3 | `colorist` | when there's footage or photos | the look |
-| 4 | `motion-graphics` | every video | caption and title style |
-| 5 | `packaging-designer` | every video | title and thumbnail |
-| 6 | `/youtube-publish` (skill) | after you approve: YouTube upload only | the final yes to publish |
-| – | `shorts-clipper` | only when you ask for Shorts | which moments |
+| Content | `content-strategist` | idea list with evidence, research, calendar, briefs | picking what gets made |
+| Video | `/video-team` and 7 desk agents: `planner`, `story-editor`, `audio-engineer`, `colorist`, `motion-graphics`, `packaging-designer`, `shorts-clipper` | makes each video into a ready-to-post package | being on camera, takes, the look, title and thumbnail |
+| Channel | `channel-manager` and `/youtube-publish` | release plans, comment reply drafts, stats reports, the YouTube upload | every post, upload and reply |
 
-The producer is `/video-team`, running in your main Claude session. Agents can't start other agents or talk to you, so the producer does the handing off and brings you their questions. The publisher is a skill, not an agent, because it has to stop and ask you before anything goes live.
+`/media-company` coordinates: it hands work to the right department and brings you every question and approval. Agents can't start other agents or talk to you, so the coordinator (your main Claude session) does the handing off. `/youtube-publish` is a skill, not an agent, because it has to stop and ask you before anything goes live.
 
 ## How work flows
-1. Give `/video-team` an idea ("plan a video about …"). The planner writes the hook, script, shot list and recording checklist.
-2. Drop your files in the inbox (or pick them in the office) and tell `/video-team` "make a video from the new files".
-3. The producer moves them into `videos/<slug>/` and runs the desks in order.
-4. When a desk needs a decision, it asks you through the producer. In the office, that person walks over to your desk.
-5. You review the package (render, thumbnail, title, description) and ask for changes.
-6. On your approval, `/youtube-publish` uploads it through YouTube Studio and waits for your final yes.
-
-## Where the team's job ends
-For each video, the team delivers a ready-to-post package in `videos/<slug>/`:
-
-- `renders/final.mp4`: the finished video
-- `renders/thumbnail.png`: the thumbnail
-- `work/packaging.md`: title options with a pick, the description with chapters, and tags
-- `renders/short-N.mp4`: vertical Shorts, only if you asked for them
-
-The one posting step the team does is the YouTube upload with `/youtube-publish`, and only after your yes. Everything else about running your channel is **not** this team's job:
-
-- posting to Instagram, TikTok or other apps
-- a posting calendar or schedule
-- replying to comments and messages
-- tracking views, watch time and followers
-
-That's social media management, which is ongoing work rather than one video at a time. If you set up a social media team later, it picks up the package from here, and `/youtube-publish` moves to that team.
+1. Ask `/media-company` "what should I make next?" The content strategist brings scored ideas; you pick one, and it writes `videos/<slug>/brief.md`.
+2. The video team plans it from the brief: hook, script, shot list and recording checklist. You film, or drop in photos, audio, notes and data.
+3. The desks make the video, bringing you their questions. In the office, that person walks over to your desk.
+4. You review the package: video, thumbnail, title and description.
+5. The channel manager plans the release. `/youtube-publish` uploads it after your yes.
+6. Later, export the video's stats and comments into `departments/channel/incoming/`. The channel manager drafts replies for you and writes a report, and the content strategist uses it for the next ideas.
 
 ## The agents
-The 7 agents and the `/video-team` and `/youtube-publish` commands are in `claude-setup/`. Claude reads them from your Claude setup folder, so after changing any of them here, run:
+The 9 agents and the `/media-company`, `/video-team` and `/youtube-publish` commands are in `claude-setup/`. Claude reads them from your Claude setup folder, so after changing any of them here, run:
 
 ```bash
-~/Video-Team/claude-setup/install.sh
+~/Media-Company/claude-setup/install.sh
 ```
 
-On a new computer, clone this repository to `~/Video-Team` and run the same script.
+On a new computer, clone this repository to `~/Media-Company` and run the same script.
 
 ## What stays on this computer
-Your footage and everything in `inbox/` and `videos/` never goes into git, and neither do the music, sound effects and fonts in `library/` (they're large, and may be licensed). Only the team itself is versioned: agents, commands, settings, brand and the office.
+Your footage, everything in `inbox/` and `videos/`, the comments and stats you export (`departments/channel/incoming/` and `replies/`), and the music, sound effects and fonts in `library/` never go into git. Only the company itself is versioned: agents, commands, settings, brand, plans, reports and the office.
