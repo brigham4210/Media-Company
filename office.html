@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Video office</title>
+<link rel="icon" type="image/svg+xml" href="office-icon.svg">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #1b2a34; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #f3efe4; font-family: "Fredoka", system-ui, sans-serif; color: var(--ink); }
+  #app { display: flex; height: 100vh; }
+  #stage { position: relative; flex: 1; min-width: 0; }
+  #stage canvas { display: block; }
+  .chip { position: absolute; top: 14px; background: #fff; border: 3px solid var(--ink); border-radius: 10px; box-shadow: 0 3px 0 var(--ink); }
+  #title { left: 16px; font-weight: 600; font-size: 20px; padding: 4px 12px; }
+  #controls { position: absolute; top: 14px; right: 16px; display: flex; gap: 8px; }
+  button { font: inherit; font-weight: 600; font-size: 14px; color: var(--ink); background: #f2cd37; border: 3px solid var(--ink); border-radius: 10px; padding: 6px 12px; cursor: pointer; box-shadow: 0 3px 0 var(--ink); }
+  button:hover { background: #ffe05a; }
+  button:active { transform: translateY(3px); box-shadow: none; }
+  aside { width: 370px; flex: none; display: flex; flex-direction: column; background: #fff; border-left: 4px solid var(--ink); }
+  aside header { padding: 14px 16px 12px; border-bottom: 3px solid var(--ink); background: #fff8dc; }
+  aside h2 { margin: 0; font-size: 19px; font-weight: 600; }
+  #mode { margin: 2px 0 0; font-size: 13px; color: #6c6e68; }
+  #now { margin: 6px 0 0; font-size: 15px; font-weight: 500; }
+  #log { flex: 1; overflow-y: auto; padding: 14px 14px 6px; display: flex; flex-direction: column; gap: 10px; }
+  .empty { margin: auto; text-align: center; color: #6c6e68; font-size: 14px; line-height: 1.5; padding: 0 20px; }
+  .msg { display: flex; gap: 8px; align-items: flex-end; }
+  .msg .av { flex: none; width: 30px; height: 30px; border: 2px solid var(--ink); border-radius: 8px; display: grid; place-items: center; font-size: 12px; font-weight: 600; color: #fff; }
+  .msg .b { background: #f1f3f4; border: 2px solid var(--ink); border-radius: 12px 12px 12px 3px; padding: 8px 11px; font-size: 14px; line-height: 1.4; max-width: 260px; }
+  .msg .who { display: block; font-size: 11px; color: #6c6e68; margin-bottom: 2px; }
+  .msg.me { flex-direction: row-reverse; }
+  .msg.me .b { background: #f2cd37; border-radius: 12px 12px 3px 12px; }
+  .msg.sys { justify-content: center; }
+  .msg.sys .b { background: none; border: none; color: #6c6e68; font-size: 12px; padding: 0; text-align: center; }
+  .opts { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .opts button { font-size: 13px; font-weight: 500; text-align: left; background: #fff; padding: 6px 10px; box-shadow: 0 2px 0 var(--ink); border-width: 2px; }
+  .opts button:hover { background: #fff3c4; }
+  .note { font-size: 11px; color: #6c6e68; margin-top: 6px; }
+  #addvid { margin-top: 10px; font-size: 13px; padding: 5px 10px; }
+  #picked { border-bottom: 3px solid var(--ink); padding: 12px 14px; background: #f7fbff; }
+  #picked h3 { margin: 0 0 8px; font-size: 15px; font-weight: 600; }
+  #picked img.prev, #picked audio { width: 100%; display: block; }
+  #picked img.prev { max-height: 170px; object-fit: contain; border: 2px solid var(--ink); border-radius: 8px; background: #fff; }
+  #picked .kind { display: inline-block; font-size: 11px; padding: 0 6px; border: 1.5px solid var(--ink); border-radius: 6px; margin-right: 4px; background: #fff; }
+  #picked video { width: 100%; max-height: 170px; border: 2px solid var(--ink); border-radius: 8px; background: #000; display: block; }
+  #picked ul { margin: 8px 0; padding-left: 18px; font-size: 13px; line-height: 1.5; }
+  #picked .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  #picked .row button { font-size: 13px; padding: 5px 10px; }
+  #picked .row button.ghost { background: #fff; }
+  #picked .note { font-size: 12px; color: #6c6e68; margin-top: 6px; }
+  #roster { display: flex; flex-wrap: wrap; gap: 5px; margin: 0; padding: 10px 12px 12px; list-style: none; font-size: 12px; border-top: 3px solid var(--ink); }
+  #roster li { padding: 2px 7px 2px 5px; border: 2px solid var(--ink); border-radius: 7px; background: #fff; }
+  #roster li.on { background: #f2cd37; }
+  #roster li i { display: inline-block; width: 9px; height: 9px; margin-right: 5px; border-radius: 3px; border: 1px solid var(--ink); vertical-align: -1px; }
+</style>
+<script src="office-status.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <div id="title" class="chip">Video office</div>
+    <div id="controls">
+      <button id="mt">Watch demo</button>
+      <button id="pp" hidden>Pause</button>
+      <button id="rs" hidden>Restart</button>
+    </div>
+  </div>
+  <aside>
+    <header>
+      <h2>Team chat</h2>
+      <p id="mode">No video in progress</p>
+      <p id="now">The team is waiting for clips in the inbox.</p>
+      <button id="addvid">Add files</button>
+      <input type="file" id="file" multiple hidden>
+    </header>
+    <div id="picked" hidden></div>
+    <div id="log"></div>
+    <ul id="roster"></ul>
+  </aside>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// ---------- renderer, camera, light ----------
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+stage.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xf3efe4);
+const camera = new THREE.PerspectiveCamera(34, 1, 0.5, 300);
+camera.position.set(3, 52, 50);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(1, 1.5, -1);
+controls.enableDamping = true;
+controls.enablePan = false;
+controls.minAzimuthAngle = -0.7; controls.maxAzimuthAngle = 0.7;
+controls.minPolarAngle = 0.5; controls.maxPolarAngle = 1.25;
+controls.minDistance = 28; controls.maxDistance = 80;
+function resize() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+resize(); addEventListener('resize', resize);
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0xb0a890, 1.3));
+const sun = new THREE.DirectionalLight(0xffffff, 1.8);
+sun.position.set(14, 34, 22); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 25, bottom: -25, near: 1, far: 90 });
+sun.shadow.bias = -0.0005;
+scene.add(sun);
+
+// ---------- brick helpers ----------
+const C = {
+  red: 0xc91a09, blue: 0x0055bf, green: 0x237841, yellow: 0xf2cd37, orange: 0xfe8a18, lavender: 0x9f7fd6,
+  pink: 0xd05098, tan: 0xe4cd9e, darkTan: 0x958a73, brown: 0x7c4a2a, darkBrown: 0x582a12,
+  lightGray: 0xa0a5a9, darkGray: 0x6c6e68, black: 0x1b2a34, white: 0xf4f4f4, sky: 0xaee9ef,
+  azure: 0x36aebf, lime: 0xbbe90b, blonde: 0xfff03a, auburn: 0xa0522d, cream: 0xfcf3d6, gold: 0xd4a017,
+};
+const mats = new Map();
+const plastic = c => { if (!mats.has(c)) mats.set(c, new THREE.MeshStandardMaterial({ color: c, roughness: 0.32, metalness: 0 })); return mats.get(c); };
+const studGeo = new THREE.CylinderGeometry(0.3, 0.3, 0.2, 16);
+const studs = new Map();
+function addStud(x, y, z, color) { if (!studs.has(color)) studs.set(color, []); studs.get(color).push([x, y, z]); }
+function brick(x0, z0, w, d, y0, h, color, withStuds = true) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w - 0.04, h - 0.02, d - 0.04), plastic(color));
+  m.position.set(x0 + w / 2, y0 + h / 2, z0 + d / 2); m.castShadow = true; m.receiveShadow = true; scene.add(m);
+  if (withStuds) for (let i = 0; i < w; i++) for (let j = 0; j < d; j++) addStud(x0 + 0.5 + i, y0 + h + 0.1, z0 + 0.5 + j, color);
+  return m;
+}
+function roundBrick(cx, cz, r, y0, h, color, stud = true) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 24), plastic(color));
+  m.position.set(cx, y0 + h / 2, cz); m.castShadow = true; m.receiveShadow = true; scene.add(m);
+  if (stud) addStud(cx, y0 + h + 0.1, cz, color);
+  return m;
+}
+function canvasTex(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d'); draw(g, w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  t.userData = { c, g }; return t;
+}
+function printed(x, y, z, w, h, tex, rotY = 0) {
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.4 }));
+  p.position.set(x, y, z); p.rotation.y = rotY; scene.add(p); return p;
+}
+const hex = c => '#' + c.toString(16).padStart(6, '0');
+const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
+
+// ---------- baseplate and walls ----------
+brick(-24, -16, 48, 32, -0.4, 0.4, C.lightGray, true);
+const WALL_Z = -16, ROWS = 8;
+const HOLE = { x0: -20, x1: -10, r0: 3, r1: 6 };
+const wallColors = [C.tan, C.cream, C.tan, C.tan, C.cream];
+for (let row = 0; row < ROWS; row++) {
+  let x = -24, k = row;
+  const first = row % 2 ? 2 : 4;
+  while (x < 24) {
+    const len = Math.min(x === -24 ? first : 4, 24 - x);
+    const overlaps = row >= HOLE.r0 && row <= HOLE.r1 && x < HOLE.x1 && x + len > HOLE.x0;
+    const color = wallColors[(k++ * 7 + row * 3) % wallColors.length];
+    if (!overlaps) brick(x, WALL_Z, len, 1, row * 1.2, 1.2, color, row === ROWS - 1);
+    else for (let i = 0; i < len; i++) { const xi = x + i; if (xi < HOLE.x0 || xi >= HOLE.x1) brick(xi, WALL_Z, 1, 1, row * 1.2, 1.2, color, row === ROWS - 1); }
+    x += len;
+  }
+}
+const wy0 = HOLE.r0 * 1.2, wy1 = (HOLE.r1 + 1) * 1.2;
+brick(HOLE.x0, WALL_Z, 10, 1.4, wy0 - 0.4, 0.4, C.white, false);
+const pane = new THREE.Mesh(new THREE.BoxGeometry(9.6, wy1 - wy0, 0.2), new THREE.MeshStandardMaterial({ color: C.sky, transparent: true, opacity: 0.45, roughness: 0.1 }));
+pane.position.set(-15, (wy0 + wy1) / 2, WALL_Z + 0.5); scene.add(pane);
+brick(HOLE.x0 + 4.6, WALL_Z + 0.3, 0.8, 0.4, wy0, wy1 - wy0, C.white, false);
+brick(HOLE.x0, WALL_Z + 0.3, 10, 0.4, (wy0 + wy1) / 2 - 0.2, 0.4, C.white, false);
+const sky = new THREE.Mesh(new THREE.PlaneGeometry(10.4, wy1 - wy0 + 0.4), new THREE.MeshBasicMaterial({ color: 0x8fd3ff }));
+sky.position.set(-15, (wy0 + wy1) / 2, WALL_Z - 0.2); scene.add(sky);
+[[-18, 7.4], [-12, 5.2]].forEach(([x, y]) => { const cl = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.8, 0.1), new THREE.MeshBasicMaterial({ color: 0xffffff })); cl.position.set(x, y, WALL_Z - 0.1); scene.add(cl); });
+// whiteboard
+brick(-8, WALL_Z + 1, 10, 0.4, 3.6, 5.2, C.lightGray, false);
+printed(-3, 6.2, WALL_Z + 1.42, 9.4, 4.6, canvasTex(512, 256, (g, w, h) => {
+  g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.lineWidth = 7; g.lineCap = 'round';
+  [['#c91a09', 40, 60, 260], ['#0055bf', 40, 120, 380], ['#237841', 40, 180, 300]].forEach(([c, x, y, l]) => { g.strokeStyle = c; g.beginPath(); g.moveTo(x, y); g.lineTo(x + l, y); g.stroke(); });
+  g.fillStyle = '#f2cd37'; g.fillRect(380, 40, 90, 70);
+}));
+// clock
+const clockFace = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 0.4, 32), [plastic(C.black), new THREE.MeshStandardMaterial({ map: canvasTex(128, 128, (g) => { g.fillStyle = '#fff'; g.beginPath(); g.arc(64, 64, 60, 0, 7); g.fill(); g.fillStyle = '#1b2a34'; for (let i = 0; i < 12; i++) { const a = i / 6 * Math.PI; g.fillRect(64 + Math.sin(a) * 48 - 3, 64 - Math.cos(a) * 48 - 3, 6, 6); } }) }), plastic(C.black)]);
+clockFace.rotation.x = Math.PI / 2; clockFace.position.set(5, 7.4, WALL_Z + 1.2); scene.add(clockFace);
+const clockHand = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.9, 0.05), plastic(C.red));
+clockHand.geometry.translate(0, 0.4, 0); clockHand.position.set(5, 7.4, WALL_Z + 1.45); scene.add(clockHand);
+// TV
+brick(9, WALL_Z + 1, 12, 0.6, 3.0, 6.4, C.black, false);
+const tvTex = canvasTex(512, 256, () => {});
+function drawTV(live, flash) {
+  const { g, c } = tvTex.userData; const w = c.width, h = c.height;
+  g.fillStyle = flash ? '#2a3a55' : '#16202c'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#c91a09'; g.beginPath(); g.roundRect(w / 2 - 70, h / 2 - 52, 140, 104, 26); g.fill();
+  g.fillStyle = '#fff'; g.beginPath(); g.moveTo(w / 2 - 20, h / 2 - 30); g.lineTo(w / 2 - 20, h / 2 + 30); g.lineTo(w / 2 + 32, h / 2); g.closePath(); g.fill();
+  if (live) { g.fillStyle = '#c91a09'; g.beginPath(); g.roundRect(20, 20, 110, 44, 10); g.fill(); g.fillStyle = '#fff'; g.font = '600 30px Fredoka, sans-serif'; g.fillText('Live', 40, 52); }
+  tvTex.needsUpdate = true;
+}
+drawTV(false, false);
+printed(15, 6.2, WALL_Z + 1.62, 11.2, 5.6, tvTex);
+
+// ---------- props ----------
+function plant(x, z) {
+  brick(x, z, 2, 2, 0, 1.2, C.darkBrown, false);
+  brick(x, z, 2, 2, 1.2, 0.4, C.brown, false);
+  [[0, 2.4, 0, 1.1], [0.5, 3.1, 0.2, 0.8], [-0.4, 3.3, -0.2, 0.75], [0.1, 3.9, 0, 0.6]].forEach(([dx, y, dz, r], i) => {
+    const leaf = new THREE.Mesh(new THREE.ConeGeometry(r, 1.4, 6), plastic(i % 2 ? C.lime : C.green));
+    leaf.position.set(x + 1 + dx, y, z + 1 + dz); leaf.castShadow = true; scene.add(leaf);
+  });
+}
+plant(-23, -14.5); plant(21, -14.5); plant(21, 11);
+// inbox crate
+const inboxParts = [brick(-19, 10, 4, 1, 0, 1.2, C.darkTan, false), brick(-19, 13, 4, 1, 0, 1.2, C.darkTan, false),
+  brick(-19, 11, 1, 2, 0, 1.2, C.darkTan, false), brick(-16, 11, 1, 2, 0, 1.2, C.darkTan, false),
+  brick(-18, 11, 2, 2, 0, 0.4, C.white, false)];
+inboxParts.push(printed(-17, 0.6, 14.02, 3.4, 0.9, canvasTex(256, 64, (g, w) => { g.fillStyle = '#f4f4f4'; g.fillRect(0, 0, w, 64); g.fillStyle = '#1b2a34'; g.font = '600 40px Fredoka, sans-serif'; g.textAlign = 'center'; g.fillText('Inbox', w / 2, 46); })));
+// water cooler
+brick(-23, -2, 2, 2, 0, 3.6, C.white, false);
+roundBrick(-22, -1, 0.95, 3.6, 2.4, C.sky, true);
+brick(-21.4, -1.5, 0.4, 1, 2.0, 0.4, C.blue, false);
+// bookshelf
+brick(-24, -11, 1, 5, 0, 6.0, C.brown, true);
+[0.4, 2.4, 4.4].forEach((y, s) => {
+  brick(-23, -11, 2, 5, y - 0.4, 0.4, C.brown, false);
+  [C.red, C.blue, C.yellow, C.green, C.lavender].forEach((c, i) => brick(-23, -10.8 + i * 0.95, 1.6, 0.85, y, 1.6, (i + s) % 2 ? c : C.white, false));
+});
+
+// ---------- figures ----------
+function faceTex(i) {
+  return canvasTex(256, 128, (g, w) => {
+    g.fillStyle = '#f2cd37'; g.fillRect(0, 0, w, 128);
+    g.fillStyle = '#1b2a34';
+    [-1, 1].forEach(s => { g.beginPath(); g.ellipse(w / 2 + s * 18, 52, 5, 7, 0, 0, 7); g.fill(); });
+    g.lineWidth = 5; g.lineCap = 'round';
+    [-1, 1].forEach(s => { g.beginPath(); g.moveTo(w / 2 + s * 10, 36 - (i % 3 === 1 ? 3 : 0)); g.lineTo(w / 2 + s * 26, 34 + (i % 4 === 3 ? 3 : 0)); g.stroke(); });
+    g.beginPath(); g.arc(w / 2, 66, 16, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke();
+    if (i % 4 === 3) { g.fillStyle = '#d98a3a'; [[-26, 66], [-20, 70], [20, 70], [26, 66]].forEach(([x, y]) => g.fillRect(w / 2 + x, y, 3, 3)); }
+  });
+}
+const PRINTS = {
+  tie: g => { g.fillStyle = '#1b2a34'; g.beginPath(); g.moveTo(58, 18); g.lineTo(70, 18); g.lineTo(74, 80); g.lineTo(64, 92); g.lineTo(54, 80); g.closePath(); g.fill(); },
+  note: g => { g.fillStyle = '#f4f4f4'; g.beginPath(); g.ellipse(56, 80, 12, 9, -0.4, 0, 7); g.fill(); g.fillRect(64, 36, 6, 46); g.fillRect(64, 36, 22, 8); },
+  dots: g => { [['#c91a09', 40], ['#f2cd37', 64], ['#0055bf', 88]].forEach(([c, x]) => { g.fillStyle = c; g.beginPath(); g.arc(x, 66, 11, 0, 7); g.fill(); }); },
+  zip: g => { g.fillStyle = '#1b2a34'; g.fillRect(62, 20, 4, 108); g.fillStyle = '#f2cd37'; g.font = '600 30px Fredoka, sans-serif'; g.fillText('Aa', 76, 70); },
+  play: g => { g.fillStyle = '#c91a09'; g.beginPath(); g.roundRect(38, 46, 52, 38, 10); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(58, 54); g.lineTo(58, 76); g.lineTo(74, 65); g.closePath(); g.fill(); },
+  clip: g => { g.fillStyle = '#7c4a2a'; g.fillRect(42, 34, 44, 58); g.fillStyle = '#f4f4f4'; g.fillRect(47, 42, 34, 46); g.fillStyle = '#6c6e68'; g.fillRect(56, 30, 16, 8); g.fillStyle = '#1b2a34'; [52, 62, 72].forEach(y => g.fillRect(52, y, 24, 4)); },
+  star: g => { g.fillStyle = '#f2cd37'; g.beginPath(); for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5 - Math.PI / 2, rr = k % 2 ? 11 : 26; g.lineTo(64 + Math.cos(a) * rr, 66 + Math.sin(a) * rr); } g.closePath(); g.fill(); },
+  phone: g => { g.fillStyle = '#1b2a34'; g.beginPath(); g.roundRect(48, 32, 32, 60, 6); g.fill(); g.fillStyle = '#36aebf'; g.fillRect(52, 38, 24, 46); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(60, 52); g.lineTo(60, 70); g.lineTo(72, 61); g.closePath(); g.fill(); },
+  boss: g => { g.fillStyle = '#f4f4f4'; g.beginPath(); g.moveTo(48, 0); g.lineTo(64, 40); g.lineTo(80, 0); g.fill(); g.fillStyle = '#c91a09'; g.fillRect(61, 10, 6, 34); g.fillStyle = '#d4a017'; g.beginPath(); g.arc(90, 70, 9, 0, 7); g.fill(); },
+};
+function shirtTex(t) {
+  return canvasTex(128, 128, (g, w, h) => {
+    g.fillStyle = hex(t.shirt); g.fillRect(0, 0, w, h);
+    if (t.print !== 'boss') { g.fillStyle = '#f4f4f4'; g.beginPath(); g.moveTo(44, 0); g.lineTo(64, 22); g.lineTo(84, 0); g.fill(); }
+    PRINTS[t.print](g);
+  });
+}
+function buildFigure(t, i) {
+  const fig = new THREE.Group();
+  const pants = plastic(t.pants), skin = plastic(C.yellow), hairM = plastic(t.hair), sm = plastic(t.shirt);
+  const add = (geo, mat, x, y, z, parent = fig) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; parent.add(m); return m; };
+  const legs = [-0.5, 0.5].map(x => {
+    const leg = new THREE.Group(); leg.position.set(x, 0.1, 0); fig.add(leg);
+    add(new THREE.BoxGeometry(0.94, 1.45, 0.9), pants, 0, -0.72, 0, leg);
+    add(new THREE.BoxGeometry(0.94, 0.2, 1.05), pants, 0, -1.35, 0.08, leg);
+    return leg;
+  });
+  add(new THREE.BoxGeometry(2, 0.35, 1), pants, 0, 0.18, 0);
+  const tg = new THREE.BoxGeometry(1.9, 1.3, 0.9);
+  const pos = tg.attributes.position;
+  for (let k = 0; k < pos.count; k++) if (pos.getY(k) > 0) pos.setX(k, pos.getX(k) * 0.74);
+  tg.computeVertexNormals();
+  add(tg, [sm, sm, sm, sm, new THREE.MeshStandardMaterial({ map: shirtTex(t), roughness: 0.32 }), sm], 0, 1.0, 0);
+  add(new THREE.CylinderGeometry(0.3, 0.3, 0.15, 16), skin, 0, 1.72, 0);
+  const head = add(new THREE.CylinderGeometry(0.52, 0.52, 0.9, 32), [new THREE.MeshStandardMaterial({ map: faceTex(i), roughness: 0.3 }), skin, skin], 0, 2.25, 0);
+  head.rotation.y = Math.PI;
+  add(new THREE.CylinderGeometry(0.3, 0.3, 0.2, 16), skin, 0, 2.8, 0);
+  const cap = add(new THREE.SphereGeometry(0.6, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), hairM, 0, 2.55, -0.04); cap.scale.y = 0.75;
+  add(new THREE.BoxGeometry(1.1, 0.7, 0.35), hairM, 0, 2.35, -0.38);
+  if (t.style === 'long') add(new THREE.BoxGeometry(1.25, 1.35, 0.45), hairM, 0, 2.05, -0.36);
+  if (t.style === 'bun') add(new THREE.SphereGeometry(0.32, 16, 12), hairM, 0, 2.85, -0.35);
+  if (t.style === 'cap') { const c2 = add(new THREE.SphereGeometry(0.62, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), plastic(C.blue), 0, 2.6, 0); c2.scale.y = 0.6; add(new THREE.BoxGeometry(0.9, 0.08, 0.7), plastic(C.blue), 0, 2.62, -0.75); }
+  if (t.style === 'band') { const b = add(new THREE.TorusGeometry(0.6, 0.07, 8, 32), plastic(C.pink), 0, 2.62, 0); b.rotation.x = Math.PI / 2 - 0.25; }
+  if (t.style === 'phones') {
+    add(new THREE.TorusGeometry(0.66, 0.09, 8, 24, Math.PI), plastic(C.black), 0, 2.4, 0);
+    [-0.64, 0.64].forEach(x => { const cup = add(new THREE.CylinderGeometry(0.28, 0.28, 0.22, 20), plastic(C.red), x, 2.3, 0); cup.rotation.z = Math.PI / 2; });
+  }
+  if (t.style === 'crown') {
+    add(new THREE.CylinderGeometry(0.5, 0.5, 0.35, 8, 1, true), new THREE.MeshStandardMaterial({ color: C.gold, roughness: 0.25, metalness: 0.3, side: THREE.DoubleSide }), 0, 2.95, 0);
+    for (let k = 0; k < 8; k += 2) add(new THREE.ConeGeometry(0.12, 0.3, 4), plastic(C.gold), Math.sin(k / 8 * Math.PI * 2) * 0.48, 3.25, Math.cos(k / 8 * Math.PI * 2) * 0.48);
+  }
+  const arms = [-1, 1].map(s => {
+    const arm = new THREE.Group(); arm.position.set(s * 0.95, 1.45, 0); arm.rotation.z = s * 0.12; fig.add(arm);
+    add(new THREE.BoxGeometry(0.42, 1.0, 0.5), sm, 0, -0.45, 0, arm);
+    const hand = add(new THREE.TorusGeometry(0.17, 0.08, 8, 14, Math.PI * 1.5), skin, 0, -1.05, 0, arm); hand.rotation.y = Math.PI / 2;
+    return arm;
+  });
+  return { fig, arms, legs };
+}
+function nameplate(text) {
+  return canvasTex(256, 64, (g, w) => { g.fillStyle = '#f4f4f4'; g.fillRect(0, 0, w, 64); g.fillStyle = '#1b2a34'; let fs = 34; do { g.font = `600 ${fs}px Fredoka, sans-serif`; fs -= 2; } while (g.measureText(text).width > w - 20); g.textAlign = 'center'; g.fillText(text, w / 2, 44); });
+}
+
+// ---------- team: rows of 3, 2, 3 ----------
+const TEAM = [
+  { key: 'planner', short: 'Plan', role: 'Planner', doing: 'is writing the hook, script and shot list.', cx: -14, cz: -10, shirt: C.orange, pants: C.darkGray, hair: C.lightGray, style: 'short', print: 'clip', item: 'notebook' },
+  { key: 'story', short: 'Story', role: 'Story editor', doing: 'is cutting the dead air and setting the hook.', cx: -3, cz: -10, shirt: C.red, pants: C.black, hair: C.darkBrown, style: 'short', print: 'tie', item: 'mug' },
+  { key: 'audio', short: 'Audio', role: 'Audio engineer', doing: 'is adding music and setting the volume.', cx: 8, cz: -10, shirt: C.blue, pants: C.darkGray, hair: C.black, style: 'phones', print: 'note', item: 'sticky' },
+  { key: 'color', short: 'Color', role: 'Colorist', doing: 'is applying the look with CSS filters.', cx: -8.5, cz: -2, shirt: C.green, pants: C.tan, hair: C.auburn, style: 'long', print: 'dots', item: 'swatch' },
+  { key: 'graphics', short: 'Graphics', role: 'Motion graphics', doing: 'is adding captions and titles, then rendering.', cx: 2.5, cz: -2, shirt: C.lavender, pants: C.black, hair: C.blonde, style: 'band', print: 'zip', item: 'tablet' },
+  { key: 'packaging', short: 'Package', role: 'Packaging designer', doing: 'is making the thumbnail, title and description.', cx: -14, cz: 6, shirt: C.azure, pants: C.white, hair: C.darkBrown, style: 'bun', print: 'star', item: 'frame' },
+  { key: 'shorts', short: 'Shorts', role: 'Shorts clipper', doing: 'is cutting vertical Shorts from the best moments.', cx: -3, cz: 6, shirt: C.lime, pants: C.blue, hair: C.red, style: 'cap', print: 'phone', item: 'phone' },
+  { key: 'publish', short: 'Publish', role: 'Publisher', doing: 'is uploading to YouTube Studio.', cx: 8, cz: 6, shirt: C.pink, pants: C.blue, hair: C.black, style: 'long', print: 'play', item: 'plant' },
+];
+
+function deskItem(t, cx, cz) {
+  if (t.item === 'notebook') { brick(cx - 2.9, cz + 0.1, 1.6, 1.2, 2.0, 0.2, C.white, false); brick(cx - 1.2, cz + 0.2, 0.2, 1.0, 2.0, 0.25, C.red, false); }
+  if (t.item === 'mug') roundBrick(cx - 2.4, cz + 0.5, 0.4, 2.0, 0.8, C.white, false);
+  if (t.item === 'sticky') brick(cx - 2.8, cz + 0.2, 1, 1, 2.0, 0.2, C.yellow, false);
+  if (t.item === 'swatch') [C.red, C.green, C.blue].forEach((c, k) => brick(cx - 2.8 + k * 0.7, cz + 0.4, 0.7, 0.7, 2.0, 0.4, c, false));
+  if (t.item === 'tablet') brick(cx - 2.8, cz + 0.1, 2, 1.2, 2.0, 0.2, C.black, false);
+  if (t.item === 'frame') { brick(cx - 2.8, cz + 0.6, 1.8, 0.3, 2.0, 1.2, C.orange, false); brick(cx - 2.6, cz + 0.55, 1.4, 0.1, 2.2, 0.8, C.red, false); }
+  if (t.item === 'phone') brick(cx - 2.6, cz + 0.6, 0.8, 0.3, 2.0, 1.4, C.black, false);
+  if (t.item === 'plant') { roundBrick(cx - 2.3, cz + 0.5, 0.45, 2.0, 0.6, C.brown, false); const l = new THREE.Mesh(new THREE.ConeGeometry(0.6, 1.0, 6), plastic(C.green)); l.position.set(cx - 2.3, 3.1, cz + 0.5); scene.add(l); }
+}
+function buildStation(t, i) {
+  const { cx, cz } = t;
+  [[-3, -1.5], [2, -1.5]].forEach(([dx, dz]) => brick(cx + dx, cz + dz, 1, 1, 0, 1.6, C.darkBrown, false));
+  brick(cx - 3, cz + 0.5, 6, 1, 0.4, 1.2, C.darkBrown, false);
+  brick(cx - 3, cz - 1.5, 6, 3, 1.6, 0.4, C.brown, false);
+  printed(cx, 1.0, cz + 1.52, 5.2, 1.1, nameplate(t.role));
+  brick(cx - 2.4, cz - 1.3, 3, 1, 2.0, 0.2, C.lightGray, false);
+  brick(cx + 1.2, cz - 1.2, 1, 1, 2.0, 0.4, C.darkGray, false);
+  const mon = new THREE.Mesh(new THREE.BoxGeometry(3, 2.2, 0.5), plastic(C.darkGray)); mon.position.set(cx + 1.7, 3.5, cz - 0.7); mon.castShadow = true; scene.add(mon);
+  const led = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.1, 16), new THREE.MeshStandardMaterial({ color: 0x2a6a2a, emissive: 0x000000 }));
+  led.rotation.x = Math.PI / 2; led.position.set(cx + 2.7, 4.2, cz - 0.42); scene.add(led);
+  deskItem(t, cx, cz);
+  const fz = cz - 2.3, fx = cx - 0.8;
+  brick(fx - 0.5, fz - 0.5, 1, 1, 0, 0.8, C.darkGray, false);
+  brick(fx - 1, fz - 1, 2, 2, 0.8, 0.4, C.black, false);
+  brick(fx - 1, fz - 1.6, 2, 0.6, 1.2, 2.6, C.black, true);
+  const f = buildFigure(t, i);
+  f.fig.position.set(fx, 1.2, fz); scene.add(f.fig);
+  return { ...t, ...f, led, i, fx, fz, seat: v3(fx, 1.2, fz), pose: 'sit', walk: null, atBoss: false, phase: 0 };
+}
+const stations = TEAM.map(buildStation);
+const ST = Object.fromEntries(stations.map(s => [s.key, s]));
+
+// ---------- your desk, on the right, facing the team ----------
+const YOU = { key: 'you', role: 'You', shirt: C.black, pants: C.black, hair: C.darkBrown, style: 'crown', print: 'boss' };
+// the desk runs along z; its front faces -x toward the team
+brick(18, -5, 3, 6, 1.6, 0.4, C.darkBrown, false);
+[[18, -5], [20, -5], [18, 0], [20, 0]].forEach(([x, z]) => brick(x, z, 1, 1, 0, 1.6, C.black, false));
+brick(18, -5, 1, 6, 0.4, 1.2, C.black, false);
+printed(17.98, 1.0, -2, 5.2, 1.1, nameplate('You'), -Math.PI / 2);
+{ const mon = new THREE.Mesh(new THREE.BoxGeometry(0.5, 2.2, 3), plastic(C.darkGray)); mon.position.set(19.0, 3.5, 0.0); mon.castShadow = true; scene.add(mon); }
+brick(19.4, -3.4, 1, 3, 2.0, 0.2, C.lightGray, false);
+roundBrick(19.2, -4.3, 0.4, 2.0, 0.8, C.red, false);
+brick(21.8, -2.5, 1, 1, 0, 0.8, C.darkGray, false);
+brick(21.3, -3, 2, 2, 0.8, 0.4, C.red, false);
+brick(22.9, -3, 0.6, 2, 1.2, 2.8, C.red, true);
+const you = buildFigure(YOU, 7);
+you.fig.position.set(21.9, 1.2, -2); you.fig.rotation.y = -Math.PI / 2; scene.add(you.fig);
+you.legs.forEach(l => l.rotation.x = -Math.PI / 2); you.arms.forEach(a => a.rotation.x = -1.0);
+
+// draw all collected studs
+for (const [color, list] of studs) {
+  const inst = new THREE.InstancedMesh(studGeo, plastic(color), list.length);
+  const m = new THREE.Matrix4();
+  list.forEach(([x, y, z], k) => { m.makeTranslation(x, y, z); inst.setMatrixAt(k, m); });
+  inst.castShadow = true; inst.receiveShadow = true; scene.add(inst);
+}
+
+// ---------- walking ----------
+const SPEED = 7;
+function pathToYou(st) {
+  const sx = st.cx - 3.9, az = st.cz + 2.8;
+  return [v3(sx, 0, st.fz), v3(sx, 0, az), v3(14, 0, az), v3(15.6, 0, -2)];
+}
+function sendToYou(st) {
+  if (st.atBoss || st.walk) return;
+  st.pose = 'walk'; st.walk = { pts: pathToYou(st), k: 0, onDone: () => { st.pose = 'stand'; st.atBoss = true; st.fig.rotation.y = Math.PI / 2; } };
+}
+function sendBack(st) {
+  if (!st.atBoss || st.walk) return;
+  const p = pathToYou(st); st.atBoss = false; st.pose = 'walk';
+  st.walk = { pts: [p[2], p[1], p[0], st.seat.clone()], k: 0, onDone: () => { st.pose = 'sit'; st.fig.rotation.y = 0; } };
+}
+function updateFigure(st, dt, time, working) {
+  const f = st.fig;
+  if (st.walk) {
+    const target = st.walk.pts[st.walk.k], dx = target.x - f.position.x, dz = target.z - f.position.z, d = Math.hypot(dx, dz);
+    if (d < 0.05) { st.walk.k++; if (st.walk.k >= st.walk.pts.length) { const done = st.walk.onDone; st.walk = null; done(); } }
+    else { const step = Math.min(d, SPEED * dt); f.position.x += dx / d * step; f.position.z += dz / d * step; f.rotation.y = Math.atan2(dx, dz); }
+    st.phase += dt * 11;
+  }
+  if (st.pose === 'sit') {
+    f.position.y = 1.2 + (working ? Math.abs(Math.sin(time * 9)) * 0.06 : 0);
+    st.legs.forEach(l => l.rotation.x = -Math.PI / 2);
+    st.arms.forEach((a, j) => a.rotation.x = -1.0 + (working ? Math.sin(time * 18 + j * 2) * 0.12 : 0));
+  } else if (st.pose === 'walk') {
+    f.position.y = 1.35 + Math.abs(Math.sin(st.phase)) * 0.12;
+    st.legs.forEach((l, j) => l.rotation.x = Math.sin(st.phase + j * Math.PI) * 0.6);
+    st.arms.forEach((a, j) => a.rotation.x = Math.sin(st.phase + j * Math.PI + Math.PI) * 0.5);
+  } else {
+    f.position.y = 1.35;
+    st.legs.forEach(l => l.rotation.x = 0);
+    st.arms[0].rotation.x = 0; st.arms[1].rotation.x = -1.2 + Math.sin(time * 4) * 0.25;
+  }
+}
+const headPos = st => v3(st.fig.position.x, st.fig.position.y + 4.4, st.fig.position.z);
+
+// ---------- the video tile and speech bubble ----------
+const cardTex = canvasTex(256, 160, () => {});
+function drawCard(s) {
+  const { g, c } = cardTex.userData; const w = c.width, h = c.height;
+  g.fillStyle = s >= 3 ? '#0055bf' : '#8a8f94'; g.fillRect(0, 0, w, h);
+  if (s >= 1) { g.fillStyle = '#f4f4f4'; for (let x = 14; x < w; x += 32) { g.fillRect(x, 10, 16, 14); g.fillRect(x, h - 24, 16, 14); } }
+  if (s >= 2 && s < 5) { g.strokeStyle = '#fff'; g.lineWidth = 7; g.beginPath(); for (let x = 30; x <= w - 30; x += 10) { const y = h / 2 + Math.sin(x * 0.12) * 18; x === 30 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke(); }
+  if (s >= 4) { g.fillStyle = '#f2cd37'; g.fillRect(50, h - 46, w - 100, 12); }
+  if (s >= 5) { g.fillStyle = '#fff'; g.beginPath(); g.moveTo(w / 2 - 20, h / 2 - 30); g.lineTo(w / 2 - 20, h / 2 + 22); g.lineTo(w / 2 + 26, h / 2 - 4); g.closePath(); g.fill(); }
+  cardTex.needsUpdate = true;
+}
+const cardFace = new THREE.MeshStandardMaterial({ map: cardTex, roughness: 0.3 }), cardEdge = plastic(C.black);
+const card = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.5, 0.35), [cardEdge, cardEdge, cardEdge, cardEdge, cardFace, cardFace]);
+card.castShadow = true; scene.add(card);
+
+const bubbleTex = canvasTex(160, 100, () => {});
+let bubbleKey = '';
+function drawBubble(kind) {
+  if (kind === bubbleKey) return; bubbleKey = kind;
+  const { g, c } = bubbleTex.userData;
+  g.clearRect(0, 0, c.width, c.height);
+  g.fillStyle = kind === '?' ? '#f2cd37' : '#fff'; g.strokeStyle = '#1b2a34'; g.lineWidth = 8;
+  g.beginPath(); g.roundRect(8, 8, 144, 62, 18); g.fill(); g.stroke();
+  g.beginPath(); g.moveTo(110, 66); g.lineTo(128, 94); g.lineTo(90, 68); g.fill();
+  g.fillStyle = '#1b2a34';
+  if (kind === '?') { g.font = '600 52px Fredoka, sans-serif'; g.textAlign = 'center'; g.fillText('?', 80, 58); }
+  else { const n = +kind; for (let k = 0; k < n; k++) { g.beginPath(); g.arc(46 + k * 34, 40, 9, 0, 7); g.fill(); } }
+  bubbleTex.needsUpdate = true;
+}
+const bubble = new THREE.Sprite(new THREE.SpriteMaterial({ map: bubbleTex, depthTest: false }));
+bubble.scale.set(2.6, 1.6, 1); bubble.renderOrder = 10; scene.add(bubble);
+
+// ---------- places, messages ----------
+const FIXED = { inbox: v3(-17, 3.0, 12), live: v3(15, 6.2, WALL_Z + 3) };
+const placePos = key => ST[key] ? headPos(ST[key]) : (FIXED[key] || FIXED.inbox).clone();
+const LEVEL = { planner: 0, inbox: 0, story: 0, audio: 1, color: 2, graphics: 3, packaging: 4, publish: 4, shorts: 4, live: 5 };
+const PLACE = { inbox: 'inbox', live: 'channel' }, MSG = { inbox: 'Footage arrived in the inbox!', live: 'The video is live on YouTube!' };
+stations.forEach(s => { PLACE[s.key] = s.role.toLowerCase(); MSG[s.key] = `${s.role} ${s.doing}`; });
+
+// ---------- chat panel ----------
+const logEl = document.getElementById('log'), modeEl = document.getElementById('mode'), nowEl = document.getElementById('now');
+const roster = document.getElementById('roster');
+TEAM.forEach(t => { const li = document.createElement('li'); li.innerHTML = `<i style="background:${hex(t.shirt)}"></i>${t.short}`; roster.appendChild(li); });
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+let chatSig = '';
+function renderChat(chat, ask, onPick, pickNote) {
+  const sig = JSON.stringify([chat, ask, pickNote]);
+  if (sig === chatSig) return; chatSig = sig;
+  if (!chat.length && !ask) { logEl.innerHTML = '<p class="empty">When someone on the team needs a decision, they\'ll walk over to your desk and ask here.</p>'; return; }
+  const row = (m, extra = '') => {
+    if (m.from === 'system') return `<div class="msg sys"><div class="b">${esc(m.text)}</div></div>`;
+    if (m.from === 'you') return `<div class="msg me"><div class="av" style="background:#1b2a34">You</div><div class="b">${esc(m.text)}${extra}</div></div>`;
+    const st = ST[m.from]; const name = st ? st.role : m.from;
+    return `<div class="msg"><div class="av" style="background:${st ? hex(st.shirt) : '#6c6e68'}">${esc(name[0])}</div><div class="b"><span class="who">${esc(name)}</span>${esc(m.text)}${extra}</div></div>`;
+  };
+  let html = chat.map(m => row(m)).join('');
+  if (ask) {
+    const opts = (ask.options || []).map((o, k) => `<button data-k="${k}">${esc(o)}</button>`).join('');
+    html += row({ from: ask.from, text: ask.question }, `<div class="opts">${opts}</div>${pickNote ? `<div class="note">${esc(pickNote)}</div>` : ''}`);
+  }
+  logEl.innerHTML = html;
+  logEl.querySelectorAll('.opts button').forEach(b => b.onclick = () => onPick(ask.options[+b.dataset.k]));
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+// ---------- modes ----------
+const readStatus = () => window.OFFICE_STATUS && typeof window.OFFICE_STATUS.desk === 'string' ? window.OFFICE_STATUS : null;
+let LIVE = readStatus();
+let mode = LIVE ? 'live' : 'idle';
+const ppBtn = document.getElementById('pp'), rsBtn = document.getElementById('rs'), mtBtn = document.getElementById('mt');
+let paused = false;
+function applyMode() { ppBtn.hidden = rsBtn.hidden = mode !== 'demo'; mtBtn.textContent = mode === 'demo' ? 'Stop demo' : 'Watch demo'; }
+ppBtn.onclick = () => { paused = !paused; ppBtn.textContent = paused ? 'Play' : 'Pause'; };
+rsBtn.onclick = () => startDemo();
+mtBtn.onclick = () => { if (mode === 'demo') { mode = LIVE ? 'live' : 'idle'; resetFigures(); } else startDemo(); applyMode(); };
+function resetFigures() { stations.forEach(st => { st.walk = null; st.atBoss = false; st.pose = 'sit'; st.fig.position.copy(st.seat); st.fig.rotation.y = 0; }); }
+
+// demo script: the shorts desk is skipped, since it only works when you ask
+const DEMO = [
+  { work: 'planner' },
+  { ask: 'planner', q: 'Which hook should open the video?', options: ['Show the final result first', 'Start with the mistake I made', 'Open with a question'], reply: 'Great, writing the script around that.' },
+  { move: 'inbox' }, { work: 'inbox', dur: 1.8 },
+  { move: 'story' }, { work: 'story' },
+  { move: 'audio' }, { work: 'audio' },
+  { move: 'color' }, { work: 'color' },
+  { ask: 'color', q: 'The kitchen clips look a bit blue. Warm them up?', options: ['Yes, warm them up', 'Keep them cool', 'Only the close-ups'], reply: 'On it.' },
+  { move: 'graphics' }, { work: 'graphics' },
+  { move: 'packaging' }, { work: 'packaging' },
+  { ask: 'packaging', q: 'Which title do you like best?', options: ['I Tried It for 30 Days', 'What Nobody Tells You About It', 'The Mistake That Cost Me a Week'], reply: 'Nice pick. The thumbnail is ready.' },
+  { move: 'publish' }, { work: 'publish' },
+  { move: 'live' }, { work: 'live', dur: 3.5 },
+];
+const D = { i: 0, t: 0, at: 'planner', from: null, chat: [], phase: '', answer: null };
+function startDemo() {
+  mode = 'demo'; paused = false; ppBtn.textContent = 'Pause'; resetFigures();
+  Object.assign(D, { i: 0, t: 0, at: 'planner', from: null, chat: [{ from: 'system', text: 'Demo: a sample video goes through the team. Click an answer when someone asks.' }], phase: '', answer: null });
+  applyMode();
+}
+function demoStep(dt) {
+  const step = DEMO[D.i]; if (!step) { startDemo(); return; }
+  D.t += dt;
+  const next = () => { D.i++; D.t = 0; D.phase = ''; };
+  if (step.work) { D.at = step.work; if (D.t > (step.dur || 2.8)) next(); return; }
+  if (step.move) { if (!D.from) D.from = D.at; if (D.t > 1.3) { D.at = step.move; D.from = null; next(); } return; }
+  if (step.ask) {
+    const st = ST[step.ask];
+    if (!D.phase) { D.phase = 'go'; D.answer = null; sendToYou(st); }
+    if (D.phase === 'go' && st.atBoss) { D.phase = 'wait'; D.t = 0; }
+    if (D.phase === 'wait' && (D.answer || D.t > 10)) {
+      D.chat.push({ from: step.ask, text: step.q });
+      D.chat.push({ from: 'you', text: D.answer || step.options[0] + ' (picked for you in the demo)' });
+      D.chat.push({ from: step.ask, text: step.reply });
+      D.phase = 'back'; sendBack(st);
+    }
+    if (D.phase === 'back' && !st.walk && !st.atBoss) next();
+  }
+}
+
+// live: this page can't send answers to Claude, so a click copies the answer for you to paste
+const picked = {};
+function pickLive(opt) {
+  const a = LIVE.ask; const id = a.id || a.question;
+  const text = `Answer for ${ST[a.from] ? ST[a.from].role : a.from}: ${opt}`;
+  picked[id] = `Copied "${opt}". Paste it into Claude to send it.`;
+  if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => { picked[id] = `Tell Claude: ${text}`; });
+  else picked[id] = `Tell Claude: ${text}`;
+}
+
+// ---------- inbox: click it to choose clips ----------
+const addTex = canvasTex(256, 80, (g, w, h) => {
+  g.fillStyle = '#f2cd37'; g.strokeStyle = '#1b2a34'; g.lineWidth = 8;
+  g.beginPath(); g.roundRect(6, 6, w - 12, h - 12, 18); g.fill(); g.stroke();
+  g.fillStyle = '#1b2a34'; g.font = '600 34px Fredoka, sans-serif'; g.textAlign = 'center'; g.fillText('+ Add files', w / 2, 52);
+});
+const addSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: addTex, depthTest: false }));
+addSprite.scale.set(4.2, 1.3, 1); addSprite.renderOrder = 11; scene.add(addSprite);
+inboxParts.push(addSprite);
+
+const fileInput = document.getElementById('file'), pickedEl = document.getElementById('picked');
+let pickedFiles = [], previewURL = null;
+const openPicker = () => fileInput.click();
+document.getElementById('addvid').onclick = openPicker;
+const fmtSize = b => b >= 1e9 ? (b / 1e9).toFixed(1) + ' GB' : b >= 1e6 ? Math.round(b / 1e6) + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' KB';
+const fmtDur = s => isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}` : '';
+const KIND = f => {
+  const n = f.name.toLowerCase(), t = f.type;
+  if (t.startsWith('video/') || /\.(mp4|mov|m4v|mkv|webm|avi)$/.test(n)) return 'Video';
+  if (t.startsWith('image/') || /\.(png|jpe?g|gif|webp|svg|heic)$/.test(n)) return 'Image';
+  if (t.startsWith('audio/') || /\.(mp3|wav|m4a|aac|ogg|flac)$/.test(n)) return 'Audio';
+  if (/\.(csv|tsv|xlsx?|json)$/.test(n)) return 'Data';
+  if (/\.(ttf|otf|woff2?)$/.test(n)) return 'Font';
+  if (/\.(txt|md|docx?|pdf|pptx?|rtf|html?)$/.test(n) || t.startsWith('text/')) return 'Doc';
+  return 'File';
+};
+fileInput.onchange = () => {
+  const seen = new Set(pickedFiles.map(f => f.name + f.size));
+  pickedFiles = pickedFiles.concat([...fileInput.files].filter(f => !seen.has(f.name + f.size)));
+  fileInput.value = '';
+  renderPicked();
+};
+function requestText() {
+  const kinds = new Set(pickedFiles.map(KIND));
+  const what = kinds.size === 1 && kinds.has('Video') ? 'Edit the new video.' : 'Make a video from these.';
+  return `${what} Files I picked in the office: ${pickedFiles.map(f => f.name).join(', ')}`;
+}
+function renderPicked(note = '') {
+  if (previewURL) { URL.revokeObjectURL(previewURL); previewURL = null; }
+  if (!pickedFiles.length) { pickedEl.hidden = true; pickedEl.innerHTML = ''; return; }
+  const pv = pickedFiles.find(f => KIND(f) === 'Video') || pickedFiles.find(f => KIND(f) === 'Image') || pickedFiles.find(f => KIND(f) === 'Audio');
+  let preview = '';
+  if (pv) {
+    previewURL = URL.createObjectURL(pv);
+    const k = KIND(pv);
+    preview = k === 'Video' ? `<video src="${previewURL}" controls muted preload="metadata"></video>`
+      : k === 'Image' ? `<img class="prev" src="${previewURL}" alt="${esc(pv.name)}">`
+      : `<audio src="${previewURL}" controls preload="metadata"></audio>`;
+  }
+  const counts = {};
+  pickedFiles.forEach(f => { const k = KIND(f); counts[k] = (counts[k] || 0) + 1; });
+  const summary = Object.entries(counts).map(([k, n]) => `${n} ${k.toLowerCase()}${n > 1 ? 's' : ''}`).join(', ');
+  pickedEl.hidden = false;
+  pickedEl.innerHTML = `<h3>New files: ${esc(summary)}</h3>${preview}
+    <ul>${pickedFiles.map((f, k) => `<li><span class="kind">${KIND(f)}</span>${esc(f.name)} · ${fmtSize(f.size)} <span id="dur${k}"></span></li>`).join('')}</ul>
+    <div class="row"><button id="sendreq">Copy request for Claude</button><button id="addmore" class="ghost">Add more</button><button id="clearpick" class="ghost">Clear</button></div>
+    <div class="note">${esc(note || 'Pages can\'t send files to Claude. Copy the request, then paste it into Claude: the producer finds these files by name and starts the team.')}</div>`;
+  pickedFiles.forEach((f, k) => {
+    const kind = KIND(f); if (kind !== 'Video' && kind !== 'Audio') return;
+    const m = document.createElement(kind === 'Video' ? 'video' : 'audio'); m.preload = 'metadata';
+    const u = URL.createObjectURL(f); m.src = u;
+    m.onloadedmetadata = () => { const el = document.getElementById('dur' + k); if (el) el.textContent = '· ' + fmtDur(m.duration); URL.revokeObjectURL(u); };
+  });
+  document.getElementById('sendreq').onclick = () => {
+    const text = requestText();
+    const done = () => renderPicked('Copied. Paste it into Claude to start the team.');
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, () => renderPicked('Tell Claude: ' + text)); else renderPicked('Tell Claude: ' + text);
+  };
+  document.getElementById('addmore').onclick = openPicker;
+  document.getElementById('clearpick').onclick = () => { pickedFiles = []; renderPicked(); };
+}
+
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+let downAt = null;
+function hitInbox(ev) {
+  const r = renderer.domElement.getBoundingClientRect();
+  mouse.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(mouse, camera);
+  return ray.intersectObjects(inboxParts, false).length > 0;
+}
+renderer.domElement.addEventListener('pointerdown', ev => { downAt = [ev.clientX, ev.clientY]; });
+renderer.domElement.addEventListener('pointerup', ev => {
+  if (downAt && Math.hypot(ev.clientX - downAt[0], ev.clientY - downAt[1]) < 6 && hitInbox(ev)) openPicker();
+  downAt = null;
+});
+renderer.domElement.addEventListener('pointermove', ev => { renderer.domElement.style.cursor = hitInbox(ev) ? 'pointer' : ''; });
+
+// ---------- main loop ----------
+const clock = new THREE.Clock();
+let lastStage = -1, lastTv = null;
+function animate() {
+  const dt = Math.min(clock.getDelta(), 0.1), time = clock.elapsedTime;
+  let cardPos = null, stage = 0, active = null, asking = null, tv = false, head = '', now = '';
+
+  if (mode === 'demo') {
+    if (!paused) demoStep(dt);
+    const step = DEMO[D.i] || {};
+    if (step.move && D.from) {
+      const u = Math.min(1, D.t / 1.3), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+      cardPos = placePos(D.from).lerp(placePos(step.move), e); cardPos.y += Math.sin(Math.PI * u) * 4;
+      stage = LEVEL[D.from]; now = `Off to the ${PLACE[step.move]}…`;
+    } else {
+      cardPos = placePos(D.at); stage = LEVEL[D.at] ?? 0; active = ST[D.at] ? D.at : null; tv = D.at === 'live';
+      now = MSG[D.at];
+      if (step.ask) {
+        const who = ST[step.ask].role;
+        now = D.phase === 'wait' ? `${who} has a question for you.` : D.phase === 'back' ? `${who} is heading back to work.` : `${who} is walking over to you…`;
+        if (D.phase === 'wait') asking = step.ask;
+      }
+    }
+    head = 'Demo: a sample video (Shorts only happen when you ask)';
+    const ask = step.ask && D.phase === 'wait' ? { from: step.ask, question: step.q, options: step.options } : null;
+    renderChat(D.chat, ask, opt => { D.answer = opt; }, '');
+  } else if (mode === 'live') {
+    const d = ST[LIVE.desk] || FIXED[LIVE.desk] ? LIVE.desk : 'inbox';
+    cardPos = placePos(d); stage = LEVEL[d] ?? 0; active = ST[d] ? d : null; tv = d === 'live';
+    const a = LIVE.ask && ST[LIVE.ask.from] ? LIVE.ask : null;
+    stations.forEach(st => { if (a && st.key === a.from) sendToYou(st); else if (st.atBoss) sendBack(st); });
+    if (a && ST[a.from].atBoss) asking = a.from;
+    head = `Now working on: ${LIVE.title || LIVE.video || 'current video'}`;
+    now = a ? (asking ? `${ST[a.from].role} has a question for you.` : `${ST[a.from].role} is walking over to you…`) : (LIVE.note || MSG[d]);
+    renderChat(LIVE.chat || [], asking ? a : null, pickLive, a ? picked[a.id || a.question] : '');
+  } else {
+    stations.forEach(st => { if (st.atBoss) sendBack(st); });
+    head = 'No video in progress';
+    if (pickedFiles.length) { cardPos = placePos('inbox'); now = 'New files are in the inbox. Send them to the team below.'; }
+    else now = 'Click the inbox (or Add files) to drop in anything: clips, photos, audio, notes, data.';
+    renderChat([], null, () => {}, '');
+  }
+
+  stations.forEach(st => {
+    updateFigure(st, dt, time, st.key === active && st.pose === 'sit');
+    st.led.material.emissive.setHex(st.key === active && Math.sin(time * 8) > 0 ? 0x33ff33 : 0x000000);
+  });
+  card.visible = !!cardPos;
+  if (card.visible) {
+    card.position.copy(cardPos); card.position.y += Math.sin(time * 3) * 0.15;
+    card.rotation.y = Math.sin(time * 1.6) * 0.5;
+    if (stage !== lastStage) { drawCard(stage); lastStage = stage; }
+  }
+  const bubbleOwner = asking ? ST[asking] : (active && ST[active].pose === 'sit' ? ST[active] : null);
+  bubble.visible = !!bubbleOwner;
+  if (bubbleOwner) { const h = headPos(bubbleOwner); bubble.position.set(h.x - 2.4, h.y - 1.0, h.z); drawBubble(asking ? '?' : String(1 + Math.floor(time * 3) % 3)); }
+  if (tv !== lastTv) { lastTv = tv; drawTV(tv, false); }
+  if (tv) drawTV(true, Math.floor(time * 3) % 2 === 0);
+  clockHand.rotation.z = -time * 0.4;
+  addSprite.position.set(-17, 3.8 + Math.sin(time * 2.5) * 0.2, 12);
+  addSprite.visible = mode === 'idle' && !pickedFiles.length;
+  if (modeEl.textContent !== head) modeEl.textContent = head;
+  if (nowEl.textContent !== now) nowEl.textContent = now;
+  [...roster.children].forEach((li, i) => li.classList.toggle('on', TEAM[i].key === active || TEAM[i].key === asking));
+
+  controls.update();
+  renderer.render(scene, camera);
+  requestAnimationFrame(animate);
+}
+applyMode();
+animate();
+
+// Re-read office-status.js every 5 s without reloading the page.
+let statusScript = null;
+function pollStatus() {
+  window.OFFICE_STATUS = undefined;
+  if (statusScript) statusScript.remove();
+  statusScript = document.createElement('script');
+  const done = () => { LIVE = readStatus(); if (mode !== 'demo') { mode = LIVE ? 'live' : 'idle'; applyMode(); } };
+  statusScript.onload = done; statusScript.onerror = done;
+  statusScript.src = 'office-status.js?t=' + Date.now();
+  document.head.appendChild(statusScript);
+}
+setInterval(pollStatus, 5000);
+</script>
+</body>
+</html>

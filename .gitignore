@@ -1,0 +1,26 @@
+# Footage and anything dropped in the inbox stays on this computer only.
+# Folder structure is kept.
+inbox/*
+!inbox/.keep
+videos/*
+!videos/.keep
+
+# Music, sound effects and fonts: large, and may be licensed
+library/music/*
+!library/music/.keep
+library/sfx/*
+!library/sfx/.keep
+library/fonts/*
+!library/fonts/.keep
+
+# Changes every few seconds while the team works
+office-status.js
+
+# Secrets, in case one ever lands here
+.env
+.env.*
+*.pem
+*.key
+
+# System files
+.DS_Store
