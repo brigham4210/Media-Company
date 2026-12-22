@@ -13,8 +13,8 @@ Scores are early guesses: there are no channel reports yet. They rest on the pub
 
 | # | Idea | Promise to the viewer | Format | Why now | Evidence | Score | Status |
 |---|---|---|---|---|---|---|---|
-| 15 | I read the whole Book of Mormon in 30 days | One book, 30 days: what it's about and what it did to me | Long + Shorts | User's pick. Start 2027-01-01, before the Quran challenge | S4, research/scripture-30-days.md | picked | picked |
-| 16 | I read the whole Quran in 30 days, during Ramadan | Reading it the way many Muslims do in Ramadan: one juz a day | Long + Shorts | User's pick. Ramadan 2027 is expected to start about Feb 8 | S4, research/scripture-30-days.md | picked | picked |
+| 15 | I read the whole Book of Mormon in 30 days | One book, 30 days: what it's about and what it did to me | Long + Shorts | User's pick. Start 2027-01-01, before the Quran challenge | S4, research/scripture-30-days.md | – | picked |
+| 16 | I read the whole Quran in 30 days, during Ramadan | Reading it the way many Muslims do in Ramadan: one juz a day | Long + Shorts | User's pick. Ramadan 2027 is expected to start about Feb 8 | S4, research/scripture-30-days.md | – | picked |
 | 1 | Things that shocked me when I moved to [here] | See [here] through a newcomer's eyes, funny and honest | Long + 3 Shorts | Needs no challenge, so it can be your first upload while a 30-day challenge runs | S1, S2 | 5 | new |
 | 2 | I lived like I was back in [home] for 30 days | Food, routines and habits from [home]: what I missed, what I didn't | Long | Shows both cultures at once and has a clear before and after | S1, S4 | 4 | new |
 | 3 | I taught my friend from [here] to speak [home language] in 7 days | Can a total beginner hold a basic conversation in a week? | Long or Short series | Quick to film, a second person adds reactions | S3, S4 | 4 | new |
