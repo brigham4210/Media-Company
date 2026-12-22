@@ -2,38 +2,40 @@
 
 ## Book of Mormon: 30 days (Jan 1 – Jan 30, 2027)
 
+Each day stays inside one book. The one-chapter books (Enos, Jarom, Omni, Words of Mormon, 4 Nephi) are read whole, alongside the book next to them.
+
 | Day | Date | Chapters | Read | Done |
 |---|---|---|---|---|
-| 1 | Fri Jan 01 | 8 | 1 Nephi 1–8 | ☐ |
-| 2 | Sat Jan 02 | 8 | 1 Nephi 9–16 | ☐ |
-| 3 | Sun Jan 03 | 8 | 1 Nephi 17 – 2 Nephi 2 | ☐ |
-| 4 | Mon Jan 04 | 8 | 2 Nephi 3–10 | ☐ |
-| 5 | Tue Jan 05 | 8 | 2 Nephi 11–18 | ☐ |
-| 6 | Wed Jan 06 | 8 | 2 Nephi 19–26 | ☐ |
-| 7 | Thu Jan 07 | 8 | 2 Nephi 27 – Jacob 1 | ☐ |
-| 8 | Fri Jan 08 | 8 | Jacob 2 – Jarom 1 | ☐ |
-| 9 | Sat Jan 09 | 8 | Omni 1 – Mosiah 6 | ☐ |
-| 10 | Sun Jan 10 | 8 | Mosiah 7–14 | ☐ |
-| 11 | Mon Jan 11 | 8 | Mosiah 15–22 | ☐ |
-| 12 | Tue Jan 12 | 8 | Mosiah 23 – Alma 1 | ☐ |
-| 13 | Wed Jan 13 | 8 | Alma 2–9 | ☐ |
-| 14 | Thu Jan 14 | 8 | Alma 10–17 | ☐ |
-| 15 | Fri Jan 15 | 8 | Alma 18–25 | ☐ |
-| 16 | Sat Jan 16 | 8 | Alma 26–33 | ☐ |
-| 17 | Sun Jan 17 | 8 | Alma 34–41 | ☐ |
-| 18 | Mon Jan 18 | 8 | Alma 42–49 | ☐ |
-| 19 | Tue Jan 19 | 8 | Alma 50–57 | ☐ |
-| 20 | Wed Jan 20 | 8 | Alma 58 – Helaman 2 | ☐ |
-| 21 | Thu Jan 21 | 8 | Helaman 3–10 | ☐ |
-| 22 | Fri Jan 22 | 8 | Helaman 11 – 3 Nephi 2 | ☐ |
-| 23 | Sat Jan 23 | 8 | 3 Nephi 3–10 | ☐ |
-| 24 | Sun Jan 24 | 8 | 3 Nephi 11–18 | ☐ |
-| 25 | Mon Jan 25 | 8 | 3 Nephi 19–26 | ☐ |
-| 26 | Tue Jan 26 | 8 | 3 Nephi 27 – Mormon 3 | ☐ |
-| 27 | Wed Jan 27 | 8 | Mormon 4 – Ether 2 | ☐ |
-| 28 | Thu Jan 28 | 8 | Ether 3–10 | ☐ |
-| 29 | Fri Jan 29 | 8 | Ether 11 – Moroni 3 | ☐ |
-| 30 | Sat Jan 30 | 7 | Moroni 4–10 | ☐ |
+| 1 | Fri Jan 01 | 7 | 1 Nephi 1–7 | ☐ |
+| 2 | Sat Jan 02 | 7 | 1 Nephi 8–14 | ☐ |
+| 3 | Sun Jan 03 | 8 | 1 Nephi 15–22 | ☐ |
+| 4 | Mon Jan 04 | 8 | 2 Nephi 1–8 | ☐ |
+| 5 | Tue Jan 05 | 8 | 2 Nephi 9–16 | ☐ |
+| 6 | Wed Jan 06 | 8 | 2 Nephi 17–24 | ☐ |
+| 7 | Thu Jan 07 | 9 | 2 Nephi 25–33 | ☐ |
+| 8 | Fri Jan 08 | 11 | Jacob 1–7, Enos, Jarom, Omni, Words of Mormon | ☐ |
+| 9 | Sat Jan 09 | 7 | Mosiah 1–7 | ☐ |
+| 10 | Sun Jan 10 | 7 | Mosiah 8–14 | ☐ |
+| 11 | Mon Jan 11 | 7 | Mosiah 15–21 | ☐ |
+| 12 | Tue Jan 12 | 8 | Mosiah 22–29 | ☐ |
+| 13 | Wed Jan 13 | 7 | Alma 1–7 | ☐ |
+| 14 | Thu Jan 14 | 8 | Alma 8–15 | ☐ |
+| 15 | Fri Jan 15 | 8 | Alma 16–23 | ☐ |
+| 16 | Sat Jan 16 | 8 | Alma 24–31 | ☐ |
+| 17 | Sun Jan 17 | 8 | Alma 32–39 | ☐ |
+| 18 | Mon Jan 18 | 8 | Alma 40–47 | ☐ |
+| 19 | Tue Jan 19 | 8 | Alma 48–55 | ☐ |
+| 20 | Wed Jan 20 | 8 | Alma 56–63 | ☐ |
+| 21 | Thu Jan 21 | 8 | Helaman 1–8 | ☐ |
+| 22 | Fri Jan 22 | 8 | Helaman 9–16 | ☐ |
+| 23 | Sat Jan 23 | 7 | 3 Nephi 1–7 | ☐ |
+| 24 | Sun Jan 24 | 7 | 3 Nephi 8–14 | ☐ |
+| 25 | Mon Jan 25 | 8 | 3 Nephi 15–22 | ☐ |
+| 26 | Tue Jan 26 | 8 | 3 Nephi 23–30 | ☐ |
+| 27 | Wed Jan 27 | 10 | 4 Nephi, Mormon 1–9 | ☐ |
+| 28 | Thu Jan 28 | 7 | Ether 1–7 | ☐ |
+| 29 | Fri Jan 29 | 8 | Ether 8–15 | ☐ |
+| 30 | Sat Jan 30 | 10 | Moroni 1–10 | ☐ |
 
 ## Quran: 30 days in Ramadan (expected Feb 8 – Mar 9, 2027)
 
