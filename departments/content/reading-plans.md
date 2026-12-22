@@ -37,7 +37,7 @@
 
 ## Quran: 30 days in Ramadan (expected Feb 8 – Mar 9, 2027)
 
-Ramadan's start depends on the moon sighting. Shift the dates if it starts Feb 9.
+Ramadan's start depends on the moon sighting: shift the dates if it starts Feb 9. Ramadan may have only 29 days, so if Mar 9 is Eid, read juz 29 and 30 on day 29.
 
 | Day | Date | Juz | Pages (604-page Mushaf, approx.) | Done |
 |---|---|---|---|---|
