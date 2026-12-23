@@ -1,37 +1,72 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
 <style>
-  /* YouTube banner: 2560x1440. Text stays inside the 1546x423 safe area in the middle (visible on every device). */
-  :root{ --bg:#0f1b2d; --bg2:#16263f; --accent:#f2a93b; --ink:#f5efe6; --muted:#9fb0c8; }
+  /* YouTube banner 2560x1440. Text stays inside the 1546x423 safe area in the middle.
+     Look: cyberpunk circuit board, red/pink on the left, electric blue on the right, magenta neon, orange sparks. */
+  :root{ --red:#ff2a55; --blue:#1fb6ff; --mag:#ff4dff; --ink:#f4f1ff; --spark:#ff9a2e; }
   *{margin:0;padding:0;box-sizing:border-box}
-  body{width:2560px;height:1440px;overflow:hidden;background:
-    radial-gradient(ellipse 1400px 700px at 50% 50%, var(--bg2), var(--bg) 70%);
-    font-family:Inter,system-ui,sans-serif;color:var(--ink);position:relative}
-  /* faint 30-day calendar grid across the full width (decor, fine if cropped) */
-  .grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(30,1fr);gap:14px;padding:120px 60px;opacity:.07}
-  .grid div{border:3px solid var(--ink);border-radius:14px}
-  .safe{position:absolute;left:507px;top:508px;width:1546px;height:423px;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-  .kicker{font-weight:700;font-size:34px;letter-spacing:.32em;color:var(--accent);text-transform:uppercase}
-  h1{font-family:'Archivo Black',Inter,sans-serif;font-size:122px;line-height:1;white-space:nowrap;margin:18px 0 26px;letter-spacing:-.01em}
-  h1 span{color:var(--accent)}
-  .bar{display:flex;gap:8px;margin-bottom:28px}
-  .bar i{width:30px;height:14px;border-radius:4px;background:var(--accent)}
-  .bar i.off{background:#ffffff22}
-  .tag{font-weight:500;font-size:40px;color:var(--muted)}
+  body{width:2560px;height:1440px;overflow:hidden;position:relative;font-family:Rajdhani,sans-serif;color:var(--ink);
+    background:linear-gradient(90deg,#2a0610 0%,#12060f 38%,#060a16 62%,#04182c 100%)}
+  canvas{position:absolute;inset:0}
+  .shade{position:absolute;inset:0;background:radial-gradient(ellipse 1050px 420px at 50% 50%,rgba(4,4,12,.92),rgba(4,4,12,.55) 60%,transparent 100%)}
+  .safe{position:absolute;left:507px;top:508px;width:1546px;height:423px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  .kicker{font-weight:700;font-size:36px;letter-spacing:.38em;color:var(--blue);text-shadow:0 0 18px rgba(31,182,255,.8)}
+  .kicker .r{color:var(--red);text-shadow:0 0 18px rgba(255,42,85,.8)}
+  h1{font-family:Orbitron,sans-serif;font-weight:900;font-size:112px;line-height:1;white-space:nowrap;margin:22px 0 30px;letter-spacing:.02em;
+    text-shadow:-4px 0 0 rgba(255,42,85,.75),4px 0 0 rgba(31,182,255,.75),0 0 30px rgba(255,255,255,.25)}
+  h1 span{color:#ffd6ff;text-shadow:0 0 10px var(--mag),0 0 28px var(--mag),0 0 60px rgba(255,77,255,.7)}
+  .bar{display:flex;gap:10px;margin-bottom:30px}
+  .bar i{width:34px;height:14px;transform:skewX(-25deg);background:var(--mag);box-shadow:0 0 12px var(--mag)}
+  .bar i.off{background:#ffffff1c;box-shadow:none}
+  .tag{font-weight:500;font-size:44px;color:#b9c3e6;letter-spacing:.04em}
   .tag b{color:var(--ink);font-weight:700}
 </style></head>
 <body>
-  <div class="grid" id="grid"></div>
-  <div class="safe">
-    <div class="kicker">Challenges · Cultures · AI</div>
-    <h1>BE <span>BETTER</span> WITH ME</h1>
-    <div class="bar" id="bar"></div>
-    <div class="tag"><b>One challenge at a time.</b> Two cultures. Built with AI.</div>
-  </div>
+<canvas id="c" width="2560" height="1440"></canvas>
+<div class="shade"></div>
+<div class="safe">
+  <div class="kicker"><span class="r">CHALLENGES</span> · CULTURES · AI</div>
+  <h1>BE <span>BETTER</span> WITH ME</h1>
+  <div class="bar" id="bar"></div>
+  <div class="tag"><b>One challenge at a time.</b> Two cultures. Built with AI.</div>
+</div>
 <script>
-  const g=document.getElementById('grid'); for(let i=0;i<90;i++) g.appendChild(document.createElement('div'));
-  const b=document.getElementById('bar'); for(let i=0;i<30;i++){const e=document.createElement('i'); if(i>=6)e.className='off'; b.appendChild(e);}
+let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+const c=document.getElementById('c'),x=c.getContext('2d'),W=2560,H=1440;
+const col=px=>{const t=Math.min(1,Math.max(0,(px-900)/760));const a=[255,42,85],b=[31,182,255];return a.map((v,i)=>Math.round(v+(b[i]-v)*t))};
+const rgba=(px,al)=>{const [r,g,b]=col(px);return `rgba(${r},${g},${b},${al})`};
+function glowLine(pts,px,w,al){x.save();x.strokeStyle=rgba(px,al);x.lineWidth=w;x.shadowColor=rgba(px,1);x.shadowBlur=18;x.lineJoin='round';
+  x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke();x.restore()}
+function dot(px,py,r,al){x.save();x.fillStyle=rgba(px,al);x.shadowColor=rgba(px,1);x.shadowBlur=16;x.beginPath();x.arc(px,py,r,0,7);x.fill();x.restore()}
+// chips
+const chips=[];
+for(let i=0;i<14;i++){const s=120+rnd()*200;let cx=rnd()*(W-s),cy=rnd()*(H-s);
+  if(cx>420&&cx<2140-s&&cy>380&&cy<1060-s) cy = rnd()<.5? rnd()*200 : 1100+rnd()*150;
+  chips.push([cx,cy,s])}
+// traces
+for(let i=0;i<130;i++){
+  let px=rnd()*W,py=rnd()*H; const pts=[[px,py]]; let dir=Math.floor(rnd()*4);
+  for(let k=0;k<3+rnd()*4;k++){const len=40+rnd()*220; const d=[[1,0],[0,1],[-1,0],[0,-1]][dir];
+    if(rnd()<.15){px+=d[0]*len*.6+(d[1]?len*.6:0)*(rnd()<.5?1:-1);py+=d[1]*len*.6+(d[0]?len*.6:0)*(rnd()<.5?1:-1)}
+    else{px+=d[0]*len;py+=d[1]*len}
+    pts.push([px,py]); dir=(dir+(rnd()<.5?1:3))%4}
+  const al=.25+rnd()*.45; glowLine(pts,pts[0][0],3,al); dot(px,py,7,al+.2); dot(pts[0][0],pts[0][1],5,al)}
+chips.forEach(([cx,cy,s])=>{x.save();x.fillStyle='rgba(5,6,14,.85)';x.fillRect(cx,cy,s,s);x.restore();
+  glowLine([[cx,cy],[cx+s,cy],[cx+s,cy+s],[cx,cy+s],[cx,cy]],cx,4,.9);
+  glowLine([[cx+18,cy+18],[cx+s-18,cy+18],[cx+s-18,cy+s-18],[cx+18,cy+s-18],[cx+18,cy+18]],cx,2,.5);
+  for(let k=1;k<6;k++){const o=s*k/6;glowLine([[cx+o,cy+s],[cx+o,cy+s+30]],cx,3,.6);glowLine([[cx-30,cy+o],[cx,cy+o]],cx,3,.6)}});
+// lightning, magenta, from the top-left
+function bolt(x0,y0,x1,y1,w,depth){const L=Math.hypot(x1-x0,y1-y0),n=Math.max(6,L/28|0),amp=L*.06;let pts=[[x0,y0]];
+  for(let i=1;i<=n;i++){const t=i/n;const j=i===n?0:1;pts.push([x0+(x1-x0)*t+(rnd()-.5)*amp*j,y0+(y1-y0)*t+(rnd()-.5)*amp*j])}
+  x.save();x.strokeStyle='rgba(255,225,255,.95)';x.lineWidth=w;x.shadowColor='#ff4dff';x.shadowBlur=30;x.lineJoin='miter';x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke();x.restore();
+  if(depth>0){const nb=depth>1?4:2;for(let b=0;b<nb;b++){const k=Math.floor(n*(.2+rnd()*.6)),p=pts[k];const ang=Math.atan2(y1-y0,x1-x0)+(rnd()<.5?-1:1)*(.4+rnd()*.6),bl=L*(.25+rnd()*.3);
+    bolt(p[0],p[1],p[0]+Math.cos(ang)*bl,p[1]+Math.sin(ang)*bl,w*.55,depth-1)}}}
+bolt(120,0,470,820,5,2); bolt(0,1180,440,760,4,1);
+// orange sparks
+for(let i=0;i<180;i++){const sx=rnd()*W,sy=rnd()*H;if(sx>600&&sx<1960&&sy>450&&sy<990)continue;
+  const a=rnd()*Math.PI*2,l=6+rnd()*18;x.save();x.strokeStyle=`rgba(255,${120+rnd()*80|0},40,${.5+rnd()*.5})`;x.lineWidth=2.5;x.shadowColor='#ff8a1a';x.shadowBlur=12;
+  x.beginPath();x.moveTo(sx,sy);x.lineTo(sx+Math.cos(a)*l,sy+Math.sin(a)*l);x.stroke();x.restore()}
+const bar=document.getElementById('bar');for(let i=0;i<30;i++){const e=document.createElement('i');if(i>=6)e.className='off';bar.appendChild(e)}
 </script>
 </body></html>
